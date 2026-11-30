@@ -14,11 +14,11 @@
 _Avoid_: Purchase, transaction
 
 **Invoice**:
-A request for payment sent to a customer after delivery.
+A request for payment for an **Order**, sent to its **Customer** after delivery.
 _Avoid_: Bill, payment request
 
 **Customer**:
-A person or organization that places orders.
+A person or organization that places an **Order**.
 _Avoid_: Client, buyer, account
 ```
 
@@ -26,6 +26,7 @@ _Avoid_: Client, buyer, account
 
 - **Be opinionated.** When multiple words exist for the same concept, pick the best one and list the others under `_Avoid_`.
 - **Keep definitions tight.** One or two sentences maximum. Define what the term is, not what it does.
+- **在定义中加粗其他术语表条目。** 定义引用其他术语时，使用 `**Order**` 这样的格式，并在句子中说明二者的关系。
 - **Only include terms specific to this project's context.** General programming concepts such as timeouts, error types, and utility patterns do not belong even when the project uses them extensively. Before adding a term, ask whether it is unique to this context or a general programming concept; only the former belongs.
 - **Group terms under subheadings** when natural clusters emerge. If all terms belong to one cohesive area, a flat list is fine.
 
