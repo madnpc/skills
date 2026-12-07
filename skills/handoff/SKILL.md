@@ -13,6 +13,8 @@ disable-model-invocation: true
 
 Write a handoff document summarising the current conversation so a fresh agent can continue the work. Save to the temporary directory of the user's OS (`$TMPDIR`, falling back to `/tmp` on Unix, or `%TEMP%` on Windows).
 
+在交接文档开头写明编写日期、时间和时区，并提醒接手代理：文档中的状态以该时刻为准，后续可能变化；执行操作前重新核实分支、PR、issue 等状态。
+
 Include a "suggested skills" section in the document, which suggests skills that the agent should invoke.
 
 Do not duplicate content already captured in other artifacts (specs, plans, ADRs, issues, commits, diffs). Reference them by path or URL instead.

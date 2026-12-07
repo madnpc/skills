@@ -105,13 +105,15 @@ case "${mode}" in
         fi
         ;;
     attest)
+        # Refuse linked or non-regular destinations before writing a digest.
+        if [ -L "${attestation_file}" ] || { [ -e "${attestation_file}" ] && [ ! -f "${attestation_file}" ]; }; then
+            printf '[plan-attest] Unsafe attestation destination.\n' >&2
+            exit 1
+        fi
         hash_val="$(compute_hash "${plan_file}")" || exit 1
 
-        # v2.40: protect the write with an advisory flock when available so
-        # concurrent legacy-mode sessions (no PLAN_ID, both at the same project
-        # root) cannot corrupt the .plan-attestation file mid-write. Atomic
-        # rename of a temp file is the real guarantee on POSIX; flock is the
-        # cooperative gate around the rename for slow-disk writes.
+        # Atomic replacement keeps concurrent readers from seeing partial
+        # digests without opening a predictable project-supplied lock path.
         #
         # Note: legacy single-file mode is inherently racey across concurrent
         # sessions because both can edit task_plan.md without coordination. The
@@ -144,51 +146,33 @@ case "${mode}" in
             fi
         fi
 
-        tmp_file="${attestation_file}.tmp.$$"
-        printf "%s\n" "${hash_val}" > "${tmp_file}" 2>/dev/null || {
-            printf "[plan-attest] Failed to write %s\n" "${tmp_file}" >&2
+        # Stage in a private same-directory workspace, then atomically replace.
+        # Do not open predictable .tmp, .fb, or lock paths supplied by the project.
+        staging="$(umask 077; mktemp -d "${attestation_file}.stage.XXXXXXXX")" || {
+            printf '[plan-attest] Failed to create private staging directory.\n' >&2
             exit 1
         }
-        mv_ok=1
-        if command -v flock >/dev/null 2>&1; then
-            # Advisory lock around the rename. lock_dir is the dir containing
-            # the target file. The {} subshell pattern keeps the lock scoped to
-            # the mv call.
-            lock_dir="$(dirname "${attestation_file}")"
-            (
-                flock -w 5 9 || true
-                mv -f "${tmp_file}" "${attestation_file}"
-            ) 9>"${lock_dir}/.attestation.lock" 2>/dev/null || mv_ok=0
-            rm -f "${lock_dir}/.attestation.lock" 2>/dev/null
-        else
-            mv -f "${tmp_file}" "${attestation_file}" 2>/dev/null || mv_ok=0
+        cleanup_attestation() {
+            rm -f -- "${staging}/digest"
+            rmdir -- "${staging}" 2>/dev/null
+        }
+        trap cleanup_attestation EXIT
+        trap 'exit 1' HUP INT TERM
+        tmp_file="${staging}/digest"
+        if ! (umask 077; set -C; printf "%s\n" "${hash_val}" > "${tmp_file}"); then
+            printf '[plan-attest] Failed to stage attestation.\n' >&2
+            exit 1
+        fi
+        if [ -L "${attestation_file}" ] || { [ -e "${attestation_file}" ] && [ ! -f "${attestation_file}" ]; }; then
+            printf '[plan-attest] Unsafe attestation destination.\n' >&2
+            exit 1
+        fi
+        if ! mv -f -- "${tmp_file}" "${attestation_file}"; then
+            printf '[plan-attest] Failed to replace attestation.\n' >&2
+            exit 1
         fi
 
-        # Integrity gap fix (security A2.1): a failed atomic rename must not be
-        # allowed to silently leave a stale attestation when the target already
-        # existed. The old fallback only wrote when the file was absent, so a
-        # cross-device or permission-denied mv on an existing attestation left
-        # the OLD hash in place with a success exit. On mv failure we re-write
-        # the intended hash through a second atomic rename (never a bare
-        # redirect onto the live file, which would expose torn reads to
-        # concurrent verifiers), then verify the on-disk content.
-        if [ "${mv_ok}" -eq 0 ] || [ ! -f "${attestation_file}" ]; then
-            fb_tmp="${attestation_file}.fb.$$"
-            printf "%s\n" "${hash_val}" > "${fb_tmp}" 2>/dev/null \
-                && mv -f "${fb_tmp}" "${attestation_file}" 2>/dev/null || {
-                rm -f "${fb_tmp}" "${tmp_file}" 2>/dev/null
-                printf "[plan-attest] Failed to write attestation %s\n" "${attestation_file}" >&2
-                exit 1
-            }
-        fi
-        rm -f "${tmp_file}" 2>/dev/null
-
-        # Read-back verification. Both write paths above are atomic renames, so
-        # a concurrent verifier always reads a complete 64-hex hash — either our
-        # own or an identical one from a peer attesting the same plan content.
-        # A mismatch here therefore means our intended hash genuinely did not
-        # land (stale content, failed write); fail loudly with a nonzero exit so
-        # callers never trust a stale attestation.
+        # Fail closed if the intended digest did not land.
         stored_hash="$(tr -d '\r\n[:space:]' < "${attestation_file}" 2>/dev/null)"
         if [ "${stored_hash}" != "${hash_val}" ]; then
             printf "[plan-attest] Attestation write verification FAILED for %s\n" "${attestation_file}" >&2

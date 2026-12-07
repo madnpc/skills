@@ -111,6 +111,7 @@
         "scripts/init-session.sh",
         "scripts/init-session.ps1",
         "scripts/session-catchup.py",
+        "scripts/attest-plan.sh",
         "templates/findings.md",
         "templates/progress.md",
         "templates/task_plan.md",

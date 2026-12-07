@@ -2,7 +2,7 @@
 name: planning-with-files-zh
 description: "适用于需要跨会话持久追踪的复杂任务、研究或多阶段实施。自动恢复只读取项目规划文件；仅在用户明确要求时，session-catchup.py 才检查同项目会话元数据或输出受限且由 nonce 框定的不可信摘录。Use when work needs durable planning, coordination, or progress tracking across multiple steps or sessions. Do not use for small edits, simple explanations, copy changes, styling tweaks, or single-file fixes. 中文关键词：复杂任务、跨会话、任务规划、项目计划、分解任务、多步骤规划、复杂实现、实施计划、进度跟踪、文件规划、拆解项目。"
 metadata:
-  version: "3.29.1-npc404.1"
+  version: "3.30.0-npc404.1"
 ---
 
 # 文件规划系统
@@ -133,8 +133,9 @@ PowerShell 使用 `check-complete.ps1 -Validate -PlanFile docs/.planning/<plan-i
 在做重大决策之前，读取计划文件。这会让目标出现在你的注意力窗口中。
 
 ### 4. 行动后更新
-完成任何阶段后：
-- 标记阶段状态：`in_progress` → `complete`
+随工作进展更新计划：
+- 核实每项任务的结果后再勾选 `[x]`。尚未完成或未经核实的任务保留 `[ ]`。
+- 只有工作已核实、清单没有待办项时，才把阶段标为 `complete`。跳过或延期的任务在清单外注明原因，并附上后续任务链接（如有）。完成检查和计划清单会把仍有未勾选任务的 `complete` 阶段视为 `in_progress`。
 - 记录遇到的任何错误
 - 记下创建/修改的文件
 

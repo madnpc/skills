@@ -18,9 +18,15 @@ That is enough. An ADR can be a single paragraph. Its value is recording that a 
 
 Only include these when they add genuine value. Most ADRs will not need them.
 
-- **Status** frontmatter (`proposed | accepted | deprecated | superseded by ADR-NNNN`): useful when decisions are revisited.
+- **Status** frontmatter (`proposed | accepted | deprecated | superseded by ADR-NNNN`): retain it when the project already uses this lifecycle convention.
 - **Considered Options**: only when the rejected alternatives are worth remembering.
 - **Consequences**: only when non-obvious downstream effects need to be called out.
+
+## 决策发生变化时
+
+代码是应用当前行为的事实来源，ADR 记录选择背后的原因。决策被替代时，为新决策编写新的 ADR，并在 Considered Options 中说明旧方案是什么、为什么放弃。
+
+沿用项目已有的 ADR 状态、编号和归档约定。需要归档或删除被替代、或不再符合下列标准的旧 ADR 时，先核对引用，并在用户授权范围内处理；Git 可以保留历史。不要自动删除旧记录或覆盖已有的历史管理约定。
 
 ## Numbering
 

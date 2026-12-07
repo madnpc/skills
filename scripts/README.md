@@ -50,3 +50,7 @@ node scripts/sync-skills.mjs status
 ### 新增 / 调整被跟踪的技能
 
 编辑 `sync.config.json`:每个技能配置 `repo`、`branch`、`upstreamDir`（上游目录前缀，版本以它的最新 commit 为准）、`localDir`、`files`（要跟踪的文件，相对 `upstreamDir`）。改完对新技能跑一次 `init`。
+
+### 规划脚本回归检查
+
+运行 `node --test scripts/tests/planning-cli.test.mjs`，通过脚本命令行检查认证写入安全、未勾选任务的完成判定、双语格式和隐藏示例解析。测试数据只在本仓库忽略的 `.skill-sync/` 下创建，并在用例结束后删除。安装 `pwsh` 时同时检查 PowerShell 版本；未安装时明确跳过相应用例。

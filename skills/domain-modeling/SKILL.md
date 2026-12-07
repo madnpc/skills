@@ -17,7 +17,7 @@ Prefer the project's established glossary location. Reuse `CONTEXT.md` and `CONT
 
 ## File structure
 
-Most repositories have a single context:
+多数仓库只有一个 DDD（领域驱动设计）意义上的**有界上下文**：在这个边界内，领域语言和模型的含义保持一致。
 
 ```
 /
