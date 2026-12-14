@@ -1,6 +1,6 @@
 ---
 name: codebase-design
-description: "适用于设计或优化模块接口、决定 seam、提升模块深度与可测试性。Use when designing or improving module interfaces, deciding where a seam belongs, deepening a module, or improving testability and AI navigability. 中文关键词：代码库设计、模块设计、接口设计、模块边界、依赖边界、可测试性、代码重构。"
+description: "设计模块边界、接口或改善可测试性。Use for module depth, interface design and test seams. 跳过局部实现细节。"
 ---
 
 # Codebase Design
@@ -10,6 +10,8 @@ Design **deep modules**: a lot of behaviour behind a small interface, placed at 
 ## 输出语言
 
 默认使用简体中文与用户沟通，并以简体中文编写设计说明。用户明确指定其他语言或既有文档语言另有约定时，遵从该约定；代码、命令、产品名和必须保持原文的引用不强行翻译。
+
+Keep the design within the requested behavior. Introduce a new boundary only when a concrete caller, dependency or test benefits. Keep unrelated architecture proposals separate.
 
 ## Glossary
 

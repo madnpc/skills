@@ -1,6 +1,6 @@
 ---
 name: domain-modeling
-description: "适用于构建或完善项目领域模型、统一代码库术语、创建或编辑 GLOSSARY.md（兼容已有 CONTEXT.md），以及记录或更新 ADR。Build and sharpen a project's domain model. Use when discussing codebase terminology, writing or editing a GLOSSARY.md or an existing CONTEXT.md, or recording or editing an ADR. 中文关键词：领域建模、领域模型、统一术语、术语表、上下文地图、GLOSSARY.md、CONTEXT.md、架构决策记录、ADR。"
+description: "统一领域术语、维护 GLOSSARY.md 或已有 CONTEXT.md、记录 ADR。Use for domain modeling, glossary maps and architecture decisions."
 ---
 
 # Domain Modeling

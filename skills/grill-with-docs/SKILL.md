@@ -1,6 +1,6 @@
 ---
 name: grill-with-docs
-description: "仅在用户明确调用 `$grill-with-docs`、`/grill-with-docs`，或明确要求在高强度访谈中同步沉淀术语表和 ADR 时使用。Explicit-entry wrapper for a relentless design interview that updates GLOSSARY.md and records qualifying ADRs as decisions crystallize. 中文关键词：带文档拷问、边问边写文档、同步术语表、同步 ADR。"
+description: "仅在显式调用时边访谈边维护术语表和必要的 ADR。Explicit design interview with glossary and ADR updates."
 disable-model-invocation: true
 ---
 

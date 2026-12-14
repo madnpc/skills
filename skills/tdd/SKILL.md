@@ -1,6 +1,6 @@
 ---
 name: tdd
-description: "适用于以测试先行方式实现或修复高风险行为，尤其是核心规则、回归与集成路径。Use when implementing or repairing high-risk behavior test-first, especially core rules, regressions, integration paths, or changes that require red-green-refactor. 中文关键词：高风险逻辑、测试驱动开发、先写测试、红绿重构、回归测试、集成测试、核心规则。"
+description: "测试驱动开发、核心规则及高风险回归的测试先行修复。Use for test-first changes and red-green cycles at public interfaces."
 ---
 
 # Test-Driven Development
@@ -23,11 +23,9 @@ See [tests.md](tests.md) for examples and [mocking.md](mocking.md) for mocking g
 
 A **seam** is the public boundary you test at: the interface where you observe behavior without reaching inside. Tests live at seams, never against internals.
 
-**Test only at pre-agreed seams.** Before writing any test, write down the seams under test and confirm them with the user. No test is written at an unconfirmed seam. You can't test everything — agreeing the seams up front is how testing effort lands on the critical paths and complex logic instead of every edge case.
+Prefer an existing public interface that exercises the requested behavior. Reuse project test conventions and proceed when the contract is clear. If a choice changes the business contract, critical coverage or cost materially and the project cannot resolve it, ask about that choice. Explain what the proposed boundary catches and misses. Never weaken an assertion to fit the implementation.
 
-Ask: "What's the public interface, and which seams should we test?" Give each proposed seam a one-line note explaining what it catches and what it misses.
-
-When the shape of that interface is itself in question — how deep the module is, where the seam belongs, or what the interface should expose — consult the `codebase-design` skill for the shared module, interface, depth, seam, adapter, leverage, and locality vocabulary. Treat it as a reference, not a separate session to run.
+If interface design is in question, consult `codebase-design` as a vocabulary reference.
 
 ## Anti-patterns
 

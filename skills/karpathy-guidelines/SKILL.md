@@ -1,6 +1,6 @@
 ---
 name: karpathy-guidelines
-description: "适用于代码改动容易过度设计、范围蔓延或需要严格审查时。Use when a code change risks overengineering, scope creep, broad refactors, or needs a conservative review for surgical changes and verifiable success criteria. 中文关键词：避免过度设计、最小改动、范围控制、明确假设、验收标准、保守审查、重构审查。"
+description: "改动易过度设计、范围蔓延或需保守审查时使用。Use for surgical changes, scope control and verifiable acceptance criteria."
 license: MIT
 ---
 
@@ -18,11 +18,12 @@ Behavioral guidelines to reduce common LLM coding mistakes, derived from [Andrej
 
 **Don't assume. Don't hide confusion. Surface tradeoffs.**
 
-Before implementing:
-- State your assumptions explicitly. If uncertain, ask.
-- If multiple interpretations exist, present them - don't pick silently.
-- If a simpler approach exists, say so. Push back when warranted.
-- If something is unclear, stop. Name what's confusing. Ask.
+Match investigation and verification to risk. Check facts in the project first.
+For reversible choices consistent with local conventions, proceed and state material assumptions.
+Ask when an unresolved choice changes the business contract, scope, safety or authorization.
+Continue independent work while waiting.
+
+Evaluate challenges against evidence. Explain a sound decision, investigate uncertainty, and correct mistakes when new evidence warrants it.
 
 ## 2. Simplicity First
 
@@ -61,11 +62,11 @@ Transform tasks into verifiable goals:
 - "Fix the bug" → "Write a test that reproduces it, then make it pass"
 - "Refactor X" → "Ensure tests pass before and after"
 
-For multi-step tasks, state a brief plan:
+When a plan helps coordinate dependencies, pair each step with a check:
 ```
 1. [Step] → verify: [check]
 2. [Step] → verify: [check]
 3. [Step] → verify: [check]
 ```
 
-Strong success criteria let you loop independently. Weak criteria ("make it work") require constant clarification.
+Check each requested outcome before finishing. Report blocked or unverified items separately. Stop when acceptance criteria are met.

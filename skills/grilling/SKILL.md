@@ -1,6 +1,6 @@
 ---
 name: grilling
-description: "适用于用户想对计划、设计、决策或想法进行高强度压力测试，或明确要求 grill、拷问、追问到底、深挖问题时。Relentlessly interview the user about a plan, design, decision, or idea in rounds, resolving the current decision frontier until both sides share a precise understanding. Use for stress-testing thinking, not routine clarification. 中文关键词：拷问、追问到底、深挖问题、压力测试、挑刺、决策树、grill me。"
+description: "用户要求高强度访谈、拷问或追问到底时分轮压力测试想法。Stress-test decisions by interview. Skip ordinary clarification and one-off reviews."
 ---
 
 # Grilling
@@ -13,7 +13,7 @@ description: "适用于用户想对计划、设计、决策或想法进行高强
 
 ## 访谈循环
 
-**决策前沿（frontier）**是所有前置决策已经确定、现在无需猜测就能回答的问题。按轮推进：每一轮询问整个当前前沿，为每个问题编号并给出建议答案，然后等待用户回答，再重新计算下一轮前沿。
+**决策前沿（frontier）**是所有前置决策已经确定、现在无需猜测就能回答的问题。按轮推进：每一轮优先询问当前前沿中影响决定的问题，问题过多时分批处理，为每个问题编号并给出建议答案，然后等待用户回答，再重新计算下一轮前沿。
 
 每轮格式如下：
 
@@ -34,7 +34,7 @@ description: "适用于用户想对计划、设计、决策或想法进行高强
 1. 从当前对话和可访问的环境中识别访谈对象、已有约束、未决事项及它们之间的依赖，形成决策树。
 2. 同一轮只包含当前前沿：如果一个问题依赖本轮另一个尚未回答的问题，把它留到下一轮。
 3. 每个问题都给出建议答案及简短理由，并将问题写成回答“是”即可接受该建议的形式。建议必须基于已知目标和约束，不要假装存在并不具备的确定性。
-4. 能通过文件、代码或工具查明的事实，先自行查证，不要把事实查询推给用户。需要独立调查且环境支持子代理时，派出使用独立上下文的子代理查明。
+4. 能通过文件、代码或工具查明的事实，先自行查证，不要把事实查询推给用户。简单或相互依赖的调查直接完成。仅当宿主允许且独立调查或复核能明显提高质量或效率时，才考虑使用子代理。
 5. 每轮回答都会重塑决策树。对含糊回答、隐含假设、矛盾、边界情况和未说明的取舍继续追问，并据此重新计算前沿，不要机械执行预设问卷。
 
 ## 完成条件

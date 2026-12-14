@@ -11,3 +11,7 @@
 - `skills/` —— 上游开源技能的中文本地化版本，由 `scripts/sync.config.json` 跟踪上游、`scripts/state.json` 记录版本。
 - `.claude/skills/` —— 本仓库自研的项目级技能（不跟踪上游）。
 - `scripts/sync-skills.mjs` —— 上游同步脚本（check / accept / init / status）。
+
+## 技能维护规则
+
+新增、修改或同步技能时，先读取并遵循 [AGENTS.md 的技能维护规则](AGENTS.md#技能维护规则)。

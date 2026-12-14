@@ -1,11 +1,11 @@
 ---
 name: brainstorming
-description: "适用于编写代码前，当需求或方向仍不清楚时，梳理模糊想法、比较方案并形成轻量设计文档。Use before implementation when the request is ambiguous or the direction is undecided: refine rough ideas through questions, explore alternatives, validate design sections with the user, and save a concise decision spec. Do not create implementation plans or invoke planning/execution skills automatically. 中文关键词：想法不清楚、需求澄清、方案发散、方案对比、取舍分析、决策、设计文档、决策依据。"
+description: "需求模糊或方向未定时澄清目标、比较方案，按需记录设计。Explore undecided designs before coding. Skip routine implementation and ordinary reviews."
 ---
 
 # Brainstorming
 
-Turn an unclear request into a shared decision and a concise decision spec.
+Turn an unclear request into a shared decision and, when needed, a concise decision spec.
 
 ## 输出语言
 
@@ -20,7 +20,7 @@ Do only these things:
 - Compare trade-offs and recommend a direction when the evidence supports one.
 - Apply YAGNI ruthlessly: remove features and decisions that are not needed to meet the success criteria from every direction and from the recommended design.
 - Help the user make or confirm the decision.
-- Write the confirmed decision as one spec.
+- Write one spec when requested or required by the project.
 
 ## Hard boundaries
 
@@ -42,15 +42,15 @@ Read the supplied context and the relevant existing project material before aski
 
 Before proposing features or an approach, identify the intended outcome, who it is for, and what success looks like. When the request already supplies this information, reflect it instead of asking again. If the request and project evidence make a missing purpose clear, state it as a tentative reading ("我的理解是……") that the user can correct; do not infer intent from the app genre alone. If it is still unclear, ask one focused question about the specific fact only the user can supply, explaining what the answer would change.
 
-Write back a short understanding of the outcome, constraints, and success criteria, separating stated requirements from assumptions. Invite correction and incorporate the answer before treating it as the design brief. Carry that understanding into the decision spec and check proposed features and technical choices against it.
+Write back a short understanding of the outcome, constraints, and success criteria, separating stated requirements from assumptions. Invite correction where a material ambiguity remains. Carry that understanding into the decision spec and check proposed features and technical choices against it.
 
 ## Conversation
 
-1. Ask one focused question at a time until the decision is well framed. Use an open question to discover purpose in the user's own words. Once purpose is clear, offer concrete choices when they help resolve a decision.
+1. Group independent questions when helpful. Resolve dependencies before asking follow-ups. Use an open question to discover purpose in the user's own words. Once purpose is clear, offer concrete choices when they help resolve a decision.
 2. State the assumptions and constraints that matter. Surface unknowns instead of silently filling them in.
 3. Offer 2–3 viable directions only when a real choice remains. For each, explain the primary benefit, primary cost, and the condition under which it is the better choice.
 4. Recommend one direction, or explicitly say that the decision needs more information. Do not invent certainty.
-5. Iterate until the user confirms a direction or asks to stop.
+5. For a decision session, iterate until the user confirms a direction or asks to stop.
 
 Ask only when the answer would change the design. For choices the user has delegated, state your proposal and its reason so they can correct it. Present the viable approaches before writing the spec.
 
@@ -62,17 +62,13 @@ If the user asks to skip the design discussion and proceed, summarize any signif
 
 ## Design validation
 
-Before writing the spec, present the design in small sections and validate each section with the user:
+For a simple decision, confirm the outcome, selected behavior and main trade-off together. For complex decisions, validate parts separately when later choices depend on them. Reuse prior confirmations. Respect choices delegated to you and label them as proposals or delegated decisions.
 
-1. **Scope and outcome** — the goal, success criteria, and exclusions.
-2. **Design and behavior** — the chosen direction, user-visible behavior, and constraints.
-3. **Trade-offs and risks** — alternatives rejected, accepted costs, and unresolved questions.
-
-Revise any section the user does not validate. Do not proceed to the spec until the design is confirmed.
+For a comparison request, finish with the recommendation and open questions. Do not require a decision or create a file just to give advice.
 
 ## Spec
 
-After the user confirms a direction, write one spec to `docs/specs/YYYY-MM-DD-<topic>-spec.md`. Respect a user-provided path instead.
+After design confirmation, write one spec when the user requests a document or the project requires one. Use the requested path or `docs/specs/YYYY-MM-DD-<topic>-spec.md`. Otherwise summarize in chat. If a lasting record would help, offer it without blocking the response.
 
 Keep it decision-focused:
 
