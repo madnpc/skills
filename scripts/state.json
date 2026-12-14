@@ -1,8 +1,8 @@
 {
   "brainstorming": {
     "repo": "obra/superpowers",
-    "lastCommit": "22f0b463e7a5e579904dd6211a520321035526f7",
-    "lastSyncedAt": "2026-11-03T22:17:07Z",
+    "lastCommit": "522986dabe61efd8bee711a6ffe30df679cf6195",
+    "lastSyncedAt": "2026-12-12T00:00:15Z",
     "pendingCommit": null,
     "pendingDate": null
   },
@@ -22,8 +22,8 @@
   },
   "tdd": {
     "repo": "mattpocock/skills",
-    "lastCommit": "3f599139104dfceabc7754eeb91319802f85e042",
-    "lastSyncedAt": "2026-10-07T10:21:08Z",
+    "lastCommit": "5bcbabacf49c8158152a05ce361e0b5b846dd888",
+    "lastSyncedAt": "2026-12-11T12:10:06Z",
     "pendingCommit": null,
     "pendingDate": null
   },
@@ -43,8 +43,8 @@
   },
   "planning-with-files-zh": {
     "repo": "othmanadi/planning-with-files",
-    "lastCommit": "130035dd645a8bf99008d07e9585680996b2067f",
-    "lastSyncedAt": "2026-12-06T21:23:35Z",
+    "lastCommit": "0873f1d4c7d64894ecf8cccf1e62b37af69a689d",
+    "lastSyncedAt": "2026-12-12T10:24:08Z",
     "pendingCommit": null,
     "pendingDate": null
   },
@@ -57,15 +57,15 @@
   },
   "grilling": {
     "repo": "mattpocock/skills",
-    "lastCommit": "72188b29f453b07d5759c56e303e1542cb1cea92",
-    "lastSyncedAt": "2026-12-04T20:12:06Z",
+    "lastCommit": "1fffdf0c54d934d4cde43044cdf7477ec5284dfd",
+    "lastSyncedAt": "2026-12-09T09:28:51Z",
     "pendingCommit": null,
     "pendingDate": null
   },
   "domain-modeling": {
     "repo": "mattpocock/skills",
-    "lastCommit": "64dedfb8f9e7fa11ecdac4d0a3d11f26feabb390",
-    "lastSyncedAt": "2026-12-04T15:28:14Z",
+    "lastCommit": "de544d8daf3a6da0c6e55fee8b0c136bef0b1b8e",
+    "lastSyncedAt": "2026-12-10T09:15:58Z",
     "pendingCommit": null,
     "pendingDate": null
   },

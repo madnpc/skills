@@ -38,7 +38,9 @@ The only project file this skill may create or edit is the decision spec describ
 
 Read the supplied context and the relevant existing project material before asking questions. Reuse decisions already made and facts the project answers.
 
-Before proposing features or an approach, identify the intended outcome, who it is for, and what success looks like. If purpose or intended use is missing, ask one focused question; do not infer intent from the app genre. When the request already supplies this information, reflect it instead of asking again.
+解释项目发现时，先说明它对用户请求意味着什么，并沿用用户的术语。用户使用了文件、函数、命令或工单名称时，在结论后括注具体来源；否则按用户可见的页面、操作或结果描述，避免堆砌代码名称。
+
+Before proposing features or an approach, identify the intended outcome, who it is for, and what success looks like. When the request already supplies this information, reflect it instead of asking again. If the request and project evidence make a missing purpose clear, state it as a tentative reading ("我的理解是……") that the user can correct; do not infer intent from the app genre alone. If it is still unclear, ask one focused question about the specific fact only the user can supply, explaining what the answer would change.
 
 Write back a short understanding of the outcome, constraints, and success criteria, separating stated requirements from assumptions. Invite correction and incorporate the answer before treating it as the design brief. Carry that understanding into the decision spec and check proposed features and technical choices against it.
 
@@ -51,6 +53,8 @@ Write back a short understanding of the outcome, constraints, and success criter
 5. Iterate until the user confirms a direction or asks to stop.
 
 Ask only when the answer would change the design. For choices the user has delegated, state your proposal and its reason so they can correct it. Present the viable approaches before writing the spec.
+
+如果发现请求无法达到用户的目标，把冲突作为需要澄清的问题。只是范围限制或可选扩展时，用一句话说明，继续尊重已定范围，不把扩展变成前置要求。
 
 As each part becomes clear, briefly reflect the outcome, behavior, or constraint back to the user and invite correction. Keep user statements distinct from your proposals. Include a small text sketch when it makes a layout or flow easier to understand.
 

@@ -53,4 +53,4 @@ node scripts/sync-skills.mjs status
 
 ### 规划脚本回归检查
 
-运行 `node --test scripts/tests/planning-cli.test.mjs`，通过脚本命令行检查认证写入安全、未勾选任务的完成判定、双语格式和隐藏示例解析。测试数据只在本仓库忽略的 `.skill-sync/` 下创建，并在用例结束后删除。安装 `pwsh` 时同时检查 PowerShell 版本；未安装时明确跳过相应用例。
+运行 `node --test scripts/tests/planning-cli.test.mjs scripts/tests/session-catchup.test.mjs`，通过脚本命令行检查认证写入安全、未勾选任务的完成判定、双语格式、隐藏示例解析及自定义 Claude 会话目录。会话测试使用合成记录和隔离的默认主目录，不读取真实历史。测试数据只在本仓库忽略的 `.skill-sync/` 下创建，并在用例结束后删除。安装 `pwsh` 时同时检查 PowerShell 版本；未安装时明确跳过相应用例。
