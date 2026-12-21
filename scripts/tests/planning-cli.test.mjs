@@ -97,3 +97,16 @@ test('阶段标为 complete 但仍有未勾选任务时，完成报告与清单�
   assert.match(report.stdout, /Task in progress \(0\/1 phases complete\)/);
   assert.deepEqual(listedPhases(root), { status: 'parsed', total: 1, complete: 0, in_progress: 1, pending: 0 });
 });
+
+for (const ext of ['sh', 'ps1']) {
+  test(ext + '：清单跳过链接到其他计划的文件', { skip: ext === 'ps1' && !hasPowerShell }, (t) => {
+    const { root, plan } = fixture(t, '### Phase 1: Verify\n**Status:** complete\n');
+    const alias = join(dirname(plan), 'linked-plan');
+    mkdirSync(alias);
+    symlinkSync(join(plan, 'task_plan.md'), join(alias, 'task_plan.md'));
+    const result = cli(root, 'set-active-plan.' + ext, [ext === 'sh' ? '--list' : '-List']);
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(result.stdout, /- regression/);
+    assert.doesNotMatch(result.stdout, /linked-plan/);
+  });
+}

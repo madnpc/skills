@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, writeFileSync, rmSync, symlinkSync, renameSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
@@ -19,7 +19,7 @@ with patch.object(Path, 'home', return_value=Path(fallback_home)):
     runpy.run_path(script, run_name='__main__')
 `;
 
-function fixture(t, configValue, foreign = false) {
+function fixture(t, configValue, foreign = false, setup = () => {}) {
   const temp = join(repo, 'scripts/.skill-sync');
   mkdirSync(temp, { recursive: true });
   const root = mkdtempSync(join(temp, 'catchup-test-'));
@@ -39,16 +39,17 @@ function fixture(t, configValue, foreign = false) {
     ] } },
     { type: 'user', cwd, message: { content: marker } },
   ];
+  setup(project, records);
   writeFileSync(join(store, 'synthetic-session.jsonl'), records.map(JSON.stringify).join('\n') + '\n');
   const env = { ...process.env };
   if (config === undefined) delete env.CLAUDE_CONFIG_DIR;
   else env.CLAUDE_CONFIG_DIR = config;
-  return (args = []) => {
+  return (args = [], expected = 0) => {
     const result = spawnSync('python3', ['-B', '-c', runner, fallback, script, ...args, project], {
       cwd: project, env, encoding: 'utf8', timeout: 10000,
     });
-    assert.equal(result.status, 0, result.stdout + result.stderr);
-    return result.stdout;
+    assert.equal(result.status, expected, result.stdout + result.stderr);
+    return result.stdout + result.stderr;
   };
 }
 
@@ -79,4 +80,34 @@ test('自定义目录中的跨项目记录仍被隔离', (t) => {
   assert.match(output, /已跳过会话恢复/);
   assert.ok(!output.includes(marker));
   assert.ok(!output.includes('catchup-test-'));
+});
+
+test('冲突的历史模式按任意顺序均拒绝', (t) => {
+  const run = fixture(t, 'custom');
+  for (const args of [['--metadata', '--replay'], ['--replay', '--no-history']]) {
+    assert.match(run(args, 1), /只能选择一种会话历史模式/);
+  }
+});
+
+for (const cwd of ['.', '', null, 'bad\0path']) {
+  test('拒绝无效首个 cwd ' + JSON.stringify(cwd), (t) => {
+    const run = fixture(t, 'custom', false, (_, records) => { records[0].cwd = cwd; });
+    assert.equal(run(['--metadata']), '');
+    assert.ok(!run(['--replay']).includes(marker));
+  });
+}
+
+test('仅真实计划允许恢复，重放不附带执行建议', (t) => {
+  let file;
+  const run = fixture(t, 'custom', false, (project) => {
+    file = join(project, 'docs/.planning/demo/task_plan.md');
+    mkdirSync(dirname(file), { recursive: true });
+    renameSync(join(project, 'task_plan.md'), file);
+  });
+  const replay = run(['--replay']);
+  assert.match(replay, new RegExp(marker));
+  assert.doesNotMatch(replay, /--- 建议 ---/);
+  renameSync(file, file + '.bak');
+  symlinkSync(file + '.bak', file);
+  assert.equal(run(['--metadata']), '');
 });

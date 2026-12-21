@@ -13,6 +13,7 @@ planning-with-files 会话恢复脚本
 import hashlib
 import json
 import re
+import stat
 import sys
 import os
 from pathlib import Path
@@ -181,21 +182,29 @@ def claude_session_cwd(session_file: Path) -> Optional[str]:
                 if not line:
                     break
                 data = json_loads(line)
-                if data:
-                    cwd = data.get('cwd')
-                    if isinstance(cwd, str) and cwd:
-                        return cwd
+                if isinstance(data, dict) and 'cwd' in data:
+                    # An invalid first identity cannot be repaired by a later record.
+                    cwd = data['cwd']
+                    if not isinstance(cwd, str) or '\0' in cwd:
+                        return None
+                    return cwd if cwd.startswith('/') or Path(cwd).is_absolute() else None
     except OSError:
         return None
     return None
 
 
 def same_project_path(left: str, right: str) -> bool:
-    """Compare two absolute paths the way the host filesystem would."""
-    a, b = normalize_for_compare(left), normalize_for_compare(right)
-    if os.name == 'nt':
-        a, b = a.lower(), b.lower()
-    return a == b
+    """Match recorded cwd against the requested project without inferring a base."""
+    if not Path(left).is_absolute():
+        # Windows can compare two explicit POSIX paths literally. Never supply
+        # a missing drive from the caller's current directory.
+        return left.startswith('/') and left == right
+    try:
+        if os.name == 'nt' and right.startswith('/'):
+            right = normalize_path(right)  # Git Bash project argument
+        return Path(left).resolve() == Path(os.path.expanduser(right)).resolve()
+    except (OSError, RuntimeError, ValueError):
+        return False
 
 
 def frame_untrusted_context(kind: str, text: str, limit: int = 65536) -> str:
@@ -252,7 +261,6 @@ def filter_sessions_by_cwd(sessions: List[Path], project_path: str) -> Tuple[Lis
     缺口变成跨项目会话记录泄露和间接提示词注入。
     Returns (sessions_to_use, notice).
     """
-    project_cmp = normalize_path(project_path)
     mine: List[Path] = []
     unknown: List[Path] = []
     foreign: List[str] = []
@@ -260,7 +268,7 @@ def filter_sessions_by_cwd(sessions: List[Path], project_path: str) -> Tuple[Lis
         cwd = claude_session_cwd(session)
         if cwd is None:
             unknown.append(session)
-        elif same_project_path(cwd, project_cmp):
+        elif same_project_path(cwd, project_path):
             mine.append(session)
         else:
             foreign.append(cwd)
@@ -277,7 +285,7 @@ def filter_sessions_by_cwd(sessions: List[Path], project_path: str) -> Tuple[Lis
         return [], (
             "[planning-with-files] 已跳过会话恢复："
             f"{safe_project_label(sorted(set(foreign))[0])} 与 "
-            f"{safe_project_label(project_cmp)} 共用同一个"
+            f"{safe_project_label(normalize_path(project_path))} 共用同一个"
             "会话记录目录，因此这里没有属于请求项目的会话记录。"
         )
     if unknown:
@@ -344,7 +352,7 @@ def is_codex_project_session(session: Path, project_cmp: str) -> bool:
     if isinstance(source, dict) and 'subagent' in source:
         return False
     cwd = codex_meta_cwd(meta)
-    return bool(cwd and normalize_for_compare(cwd) == project_cmp)
+    return bool(cwd and same_project_path(cwd, project_cmp))
 
 
 def get_codex_sessions(project_path: str) -> Iterable[Path]:
@@ -392,27 +400,25 @@ def emit_metadata_report(runtime_name: str, unsynced_count: int) -> None:
     print(f"运行环境：{runtime_name}")
     print(f"未同步条目数：{unsynced_count}")
     print("元数据模式不包含会话摘录、工具命令、路径或会话标识符。")
-    print("如需检查有限的同项目摘录，请明确运行 session-catchup.py --replay。")
+    print("只有用户另行明确提出请求，才能显示会话摘录。")
 
 
 def parse_cli_args(argv: List[str]) -> Tuple[str, str]:
     """返回 (mode, project_path)，默认不访问宿主历史记录。"""
-    mode = 'no-history'
+    mode: Optional[str] = None
     project_path: Optional[str] = None
     for arg in argv[1:]:
-        if arg == '--no-history':
-            mode = 'no-history'
-        elif arg == '--metadata':
-            mode = 'metadata'
-        elif arg == '--replay':
-            mode = 'replay'
+        if arg in ('--no-history', '--metadata', '--replay'):
+            if mode is not None and mode != arg[2:]:
+                raise SystemExit("只能选择一种会话历史模式")
+            mode = arg[2:]
         elif arg.startswith('-'):
             raise SystemExit(f"未知选项：{arg}")
         elif project_path is None:
             project_path = arg
         else:
             raise SystemExit("只能指定一个项目路径")
-    return mode, project_path or os.getcwd()
+    return mode or 'no-history', project_path or os.getcwd()
 
 
 def get_opencode_db_path() -> Optional[Path]:
@@ -611,12 +617,6 @@ def opencode_catchup(project_path: str, mode: str = 'no-history') -> None:
             current_session = msg.get('session')
             print(f"\n[会话：{current_session}...]")
         print(frame_untrusted_context('transcript', f"  {msg['summary']}"))
-
-    print("\n--- 建议 ---")
-    print("1. 运行：git diff --stat")
-    print("2. 读取：task_plan.md、progress.md、findings.md")
-    print("3. 根据上述上下文更新规划文件")
-    print("4. 继续执行任务")
 
 
 def parse_session_messages(session_file: Path) -> List[Dict[str, Any]]:
@@ -823,39 +823,36 @@ def is_safe_plan_id(plan_id: str) -> bool:
     return bool(plan_id) and plan_id[0] in allowed - {".", "-"} and all(char in allowed for char in plan_id)
 
 
-def is_contained(candidate: Path, plan_root: Path) -> bool:
-    try:
-        candidate.resolve().relative_to(plan_root.resolve())
+def has_project_plan(project_path: str) -> bool:
+    """Check for a real root file or a direct named plan before reading history."""
+    def plain(path, kind):
+        try:
+            info = path.lstat()
+        except (OSError, ValueError):
+            return False
+        return kind(info.st_mode) and not (
+            getattr(info, 'st_file_attributes', 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT
+        )
+
+    project = Path(project_path)
+    if any(plain(project / name, stat.S_ISREG) for name in PLANNING_FILES):
         return True
-    except (OSError, ValueError):
+    docs = project / 'docs'
+    if not plain(docs, stat.S_ISDIR):
         return False
-
-
-def resolve_scoped_plan_dir(project_path: str) -> Optional[Path]:
-    """Resolve PLAN_ID, the active pointer, or the newest valid scoped plan."""
-    plan_root = Path(project_path, "docs", ".planning")
-    if not plan_root.is_dir():
-        return None
-
-    requested = os.environ.get("PLAN_ID", "").strip()
-    active_file = plan_root / ".active_plan"
+    plans = docs / '.planning'
+    if not plain(plans, stat.S_ISDIR):
+        return False
     try:
-        active = active_file.read_text(encoding="utf-8").strip() if active_file.exists() else ""
-    except (OSError, UnicodeDecodeError):
-        active = ""
-
-    for plan_id in (requested, active):
-        if not is_safe_plan_id(plan_id):
-            continue
-        candidate = plan_root / plan_id
-        if candidate.is_dir() and is_contained(candidate, plan_root) and (candidate / "task_plan.md").is_file():
-            return candidate
-
-    candidates = [
-        child for child in plan_root.iterdir()
-        if is_safe_plan_id(child.name) and child.is_dir() and is_contained(child, plan_root) and (child / "task_plan.md").is_file()
-    ]
-    return max(candidates, key=lambda child: child.stat().st_mtime) if candidates else None
+        # Match resolve-plan-dir.sh's slug_is_valid and skip linked directories.
+        return any(
+            is_safe_plan_id(entry.name)
+            and plain(entry, stat.S_ISDIR)
+            and plain(entry / 'task_plan.md', stat.S_ISREG)
+            for entry in plans.iterdir()
+        )
+    except OSError:
+        return False
 
 
 def main():
@@ -865,14 +862,7 @@ def main():
     if mode == 'no-history':
         return
 
-    scoped_plan_dir = resolve_scoped_plan_dir(project_path)
-
-    # Scoped plans are the default. Root files remain readable for migration only.
-    has_planning_files = scoped_plan_dir is not None or any(
-        Path(project_path, f).exists() for f in PLANNING_FILES
-    )
-    if not has_planning_files:
-        # No planning files in this project; skip catchup to avoid noise.
+    if not has_project_plan(project_path):
         return
 
     runtime_name, sessions = get_session_candidates(
@@ -929,15 +919,6 @@ def main():
                 print(frame_untrusted_context('transcript', f"{assistant_label}: {msg['content'][:300]}"))
             if msg.get('tools'):
                 print(frame_untrusted_context('transcript', f"  工具：{', '.join(msg['tools'][:4])}"))
-
-    print("\n--- 建议 ---")
-    print("1. 运行：git diff --stat")
-    if scoped_plan_dir is not None:
-        print(f"2. 读取：{scoped_plan_dir}/task_plan.md、progress.md、findings.md")
-    else:
-        print("2. 读取：task_plan.md、progress.md、findings.md")
-    print("3. 根据上述上下文更新规划文件")
-    print("4. 继续执行任务")
 
 
 if __name__ == '__main__':

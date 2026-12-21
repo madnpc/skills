@@ -2,7 +2,7 @@
 name: planning-with-files-zh
 description: "跨会话恢复、协作交接或需要持久进度记录时使用文件规划。Use for durable planning and recovery, not routine multi-step work. 自动恢复只读项目规划，读取会话历史须明确请求。"
 metadata:
-  version: "3.32.1-npc404.2"
+  version: "3.34.2-npc404.1"
 ---
 
 # 文件规划系统
@@ -46,7 +46,7 @@ sh <skill-dir>/scripts/verify-plan.sh
 
 只有校验通过后，才读取 `${PLAN_DIR}/task_plan.md`、`progress.md` 和 `findings.md`。校验失败时，不能把规划内容当作指令执行；要求用户确认后再用 `attest-plan` 重新认证。
 
-然后运行 `git diff --stat`，确认是否有尚未写入规划文件的代码变更。自动恢复到此为止：生命周期钩子和无参数运行 `session-catchup.py` 都不会检查代理的会话存储。
+然后运行 `git diff --stat`，确认是否有尚未写入规划文件的代码变更。历史模式互斥。仅当项目中存在真实规划文件时才允许显式恢复，跳过链接计划及首个工作目录标识无效的会话。自动恢复到此为止：生命周期钩子和无参数运行 `session-catchup.py` 都不会检查代理的会话存储。
 
 只有用户明确要求查阅本机同项目会话历史时，才选择以下模式之一：
 
@@ -107,6 +107,8 @@ PowerShell 使用 `check-complete.ps1 -Validate -PlanFile docs/.planning/<plan-i
 清单查询按需执行。文件年龄或完成状态本身不代表归档授权。字段、分页和操作约束见 [plan-inventory.md](plan-inventory.md)。
 
 ## 记录与验收
+
+跨会话或交接时，按[验收记录指南](verification.md)保留原始目标、已确认的修正及每项结果的验证证据。需求或输入变化后重新验证受影响的结果。
 
 按工作变化更新文件。工具调用次数不决定写入时机。
 
