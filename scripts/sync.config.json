@@ -118,7 +118,8 @@
         "plan-inventory.md",
         "verification.md",
         "scripts/set-active-plan.sh",
-        "scripts/set-active-plan.ps1"
+        "scripts/set-active-plan.ps1",
+        "scripts/resolve-plan-dir.ps1"
       ]
     }
   }

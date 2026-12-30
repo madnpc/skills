@@ -1,10 +1,13 @@
 # 按交付目标记录验收证据
 
-改编自 [planning-with-files 的验收指南](https://github.com/othmanadi/planning-with-files/blob/ce9b2b39185e95147b0b519439d0b537f6709ce1/skills/i18n/planning-with-files-zh/verification.md)。使用当前 `docs/.planning/<plan-id>/` 下已有的规划文件，记录用简体中文。
+改编自 [planning-with-files 的验收指南](https://github.com/othmanadi/planning-with-files/blob/4d40c1f8614bc1aeedcdbfe6517a9099ca2ae76c/skills/i18n/planning-with-files-zh/verification.md)。使用当前 `docs/.planning/<plan-id>/` 下已有的规划文件，记录用简体中文。
 
 1. 在 `task_plan.md` 写下原始目标、仍然有效的约束和每项可观察的结果。按时间记录用户确认的修正，注明替代了哪条要求。修改计划后遵守原有审核和认证流程。
 2. 在 `progress.md` 为每项结果记录验证对象及版本、检查方法、预期、实测和证据位置。区分已验证、未验证和阻塞。将影响判断的发现写入 `findings.md`，删除凭据和敏感内容。
 3. 恢复或交接时，先核对计划身份与认证，再对照当前请求检查证据。要求、输入、实现或测试变化时，重新检查受影响的结果。仅在证据覆盖当前要求时勾选完成。
+
+4. 对依赖环境的结果，记录运行环境、目标和样本版本。区分合成数据与生产数据，环境变化时重新验证。使用可信的可执行文件和已核对的参数，按需传递环境变量，隔离不可信代码，不记录密钥。
+5. 按结果记录阻塞原因、状态和解除条件。等待授权、授权被拒或失效时暂停对应操作，继续已获授权且独立的检查。确认前提恢复后重新验证。重复汇报或增加日志行不能证明任务有进展。
 
 例如，用户将报表规则从合计后取整改为逐行取整，同时保留隐私要求。用两笔 1.4 验证新合计为 2，旧算法会得出 3。重新检查生成的报表不含私人字段，分别记录两项结果。
 

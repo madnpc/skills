@@ -377,7 +377,10 @@ if [ "$SLUG_MODE" -eq 1 ]; then
     echo "Initializing planning files for: ${PROJECT_NAME:-untitled} (template: $TEMPLATE)"
     echo "PLAN_ID=$PLAN_ID"
     create_files_in "$PLAN_DIR"
-    printf "%s\n" "$PLAN_ID" > "${PLAN_ROOT}/.active_plan"
+    if ! sh "$SCRIPT_DIR/set-active-plan.sh" "$PLAN_ID" >/dev/null; then
+        echo "Plan created at $PLAN_DIR but activation unconfirmed. Inspect the pointer before retrying." >&2
+        exit 2
+    fi
     apply_v3_mode "$PLAN_DIR" "${PLAN_DIR}/task_plan.md"
     if [ -f "${SCRIPT_DIR}/attest-plan.sh" ]; then
         PLAN_ID="$PLAN_ID" sh "${SCRIPT_DIR}/attest-plan.sh" >/dev/null

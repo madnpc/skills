@@ -12,42 +12,36 @@ param(
 
 $projectRoot = (Get-Location).Path
 
-# Containment guard (security A1.3): a resolved plan dir must canonicalize to a
-# path under the project root. A directory symlink/junction inside a valid slug
-# pointing outside the workspace would otherwise let the hooks hash and inject
-# an arbitrary file. Resolve-Path follows reparse points; we compare the real
-# paths. If canonicalization fails for either side we fail open (return $true)
-# to keep legacy behavior intact on minimal hosts.
-function Test-WithinRoot {
-    param([string]$Candidate)
-    try {
-        $rootReal = (Resolve-Path -LiteralPath $projectRoot -ErrorAction Stop).Path
-        $candReal = (Resolve-Path -LiteralPath $Candidate -ErrorAction Stop).Path
-    } catch {
-        return $true
-    }
-    if (-not $rootReal -or -not $candReal) { return $true }
-    $rootNorm = $rootReal.TrimEnd('\', '/')
-    $candNorm = $candReal.TrimEnd('\', '/')
-    if ($candNorm -eq $rootNorm) { return $true }
-    return $candNorm.StartsWith($rootNorm + [System.IO.Path]::DirectorySeparatorChar, [System.StringComparison]::OrdinalIgnoreCase)
+. (Join-Path $PSScriptRoot "plan-paths.ps1")
+
+function Test-PlanDirectory {
+    param([string]$Path)
+    $item = Get-Item -LiteralPath $Path -Force -ErrorAction SilentlyContinue
+    if (-not $item -or -not $item.PSIsContainer -or
+        ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) -or
+        -not (Test-WithinRoot $Path)) { return $false }
+    $file = Get-Item -LiteralPath (Join-Path $Path 'task_plan.md') -Force -ErrorAction SilentlyContinue
+    return (-not $file -or (-not $file.PSIsContainer -and
+        -not ($file.Attributes -band [IO.FileAttributes]::ReparsePoint) -and (Test-WithinRoot $file.FullName)))
 }
 
+if (-not (Test-WithinRoot $PlanRoot)) { exit 0 }
 $activeFile = Join-Path $PlanRoot ".active_plan"
 
-if ($env:PLAN_ID) {
+if (Test-ValidSlug $env:PLAN_ID) {
     $candidate = Join-Path $PlanRoot $env:PLAN_ID
-    if ((Test-Path $candidate -PathType Container) -and (Test-WithinRoot $candidate)) {
+    if (Test-PlanDirectory $candidate) {
         Write-Output $candidate
         exit 0
     }
 }
 
-if (Test-Path $activeFile) {
-    $planId = (Get-Content $activeFile -Raw).Trim()
-    if ($planId) {
+if ((Test-Path -LiteralPath $activeFile -PathType Leaf) -and (Test-WithinRoot $activeFile) -and
+    -not ((Get-Item -LiteralPath $activeFile -Force).Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+    $planId = ([string](Get-Content -LiteralPath $activeFile -Raw)).Trim()
+    if (Test-ValidSlug $planId) {
         $candidate = Join-Path $PlanRoot $planId
-        if ((Test-Path $candidate -PathType Container) -and (Test-WithinRoot $candidate)) {
+        if (Test-PlanDirectory $candidate) {
             Write-Output $candidate
             exit 0
         }
@@ -55,9 +49,9 @@ if (Test-Path $activeFile) {
 }
 
 if (Test-Path $PlanRoot -PathType Container) {
-    $latest = Get-ChildItem -Path $PlanRoot -Directory |
-        Where-Object { -not $_.Name.StartsWith('.') } |
-        Where-Object { Test-WithinRoot $_.FullName } |
+    $latest = Get-ChildItem -LiteralPath $PlanRoot -Directory |
+        Where-Object { Test-ValidSlug $_.Name } |
+        Where-Object { Test-PlanDirectory $_.FullName } |
         Sort-Object LastWriteTime -Descending |
         Select-Object -First 1
     if ($latest) {

@@ -41,10 +41,11 @@ function fixture(t, configValue, foreign = false, setup = () => {}) {
   ];
   setup(project, records);
   writeFileSync(join(store, 'synthetic-session.jsonl'), records.map(JSON.stringify).join('\n') + '\n');
-  const env = { ...process.env };
+  const env = { ...process.env, CODEX_SESSIONS_DIR: join(root, 'empty'), XDG_DATA_HOME: join(root, 'xdg') };
   if (config === undefined) delete env.CLAUDE_CONFIG_DIR;
   else env.CLAUDE_CONFIG_DIR = config;
-  return (args = [], expected = 0) => {
+  return (args = [], expected = 0, runtime = 'claude') => {
+    if (args.length && runtime) args = [...args, '--runtime', runtime];
     const result = spawnSync('python3', ['-B', '-c', runner, fallback, script, ...args, project], {
       cwd: project, env, encoding: 'utf8', timeout: 10000,
     });
@@ -109,5 +110,32 @@ test('仅真实计划允许恢复，重放不附带执行建议', (t) => {
   assert.doesNotMatch(replay, /--- 建议 ---/);
   renameSync(file, file + '.bak');
   symlinkSync(file + '.bak', file);
+  assert.equal(run(['--metadata']), '');
+});
+
+test('来源不明确时拒绝猜测，空来源不回退', (t) => {
+  const run = fixture(t, 'custom');
+  assert.match(run(['--metadata'], 1, null), /请选择 --runtime/);
+  assert.match(run(['--runtime', 'claude'], 1, null), /必须与/);
+  assert.equal(run(['--replay'], 0, 'codex'), '');
+  assert.equal(run(['--metadata'], 0, 'opencode'), '');
+});
+
+test('重放脱敏且总量受限，保留完整边界', (t) => {
+  const run = fixture(t, 'custom', false, (_, records) => {
+    for (let i = 0; i < 110; i++) records.push({ ...records[1], message: { content: '测'.repeat(300) } });
+    records.push({ ...records[1], message: { content: 'token=synthetic_private_value' } });
+  });
+  const output = run(['--replay']);
+  assert.match(output, /\[redacted\]/);
+  assert.doesNotMatch(output, /synthetic_private_value/);
+  assert.ok(Buffer.byteLength(output) <= 32768);
+  assert.equal(output.match(/BEGIN-PWF-DATA/g).length, output.match(/END-PWF-DATA/g).length);
+});
+
+test('超出头部读取限制的身份信息无效', (t) => {
+  const run = fixture(t, 'custom', false, (_, records) => {
+    records.unshift({ padding: 'x'.repeat(262144) });
+  });
   assert.equal(run(['--metadata']), '');
 });

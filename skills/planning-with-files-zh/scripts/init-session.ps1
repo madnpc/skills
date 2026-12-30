@@ -62,7 +62,13 @@ function Initialize-PlanFile {
 Initialize-PlanFile "task_plan.md" "# Task Plan`n`n## Goal`n[Describe the intended end state]"
 Initialize-PlanFile "findings.md" "# Findings`n"
 Initialize-PlanFile "progress.md" "# Progress Log`n"
-Set-Content -LiteralPath (Join-Path $PlanRoot ".active_plan") -Value $PlanId -NoNewline -Encoding ascii
+try {
+    & (Join-Path $ScriptDir "set-active-plan.ps1") -PlanId $PlanId | Out-Null
+    if (-not $?) { throw "Selection failed" }
+} catch {
+    [Console]::Error.WriteLine("Plan created at $PlanDir but activation unconfirmed. Inspect the pointer before retrying. $_")
+    exit 2
+}
 
 $Attest = Join-Path $ScriptDir "attest-plan.ps1"
 if (Test-Path -LiteralPath $Attest) {

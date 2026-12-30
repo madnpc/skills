@@ -57,6 +57,10 @@ When the user uses a term that conflicts with the existing language in `GLOSSARY
 
 When the user uses vague or overloaded terms, propose a precise canonical term. For example: “You're saying ‘account’: do you mean the Customer or the User? Those are different things.”
 
+### Qualify generic nouns
+
+同一上下文中，若“状态”“事件”“操作”等通用名词指代多个概念，用所属概念限定，例如“订单状态”和“支付状态”。若不同上下文已明确区分含义，各自的术语表可保留简称。
+
 ### Discuss concrete scenarios
 
 When domain relationships are being discussed, stress-test them with specific scenarios. Invent scenarios that probe edge cases and force the user to be precise about the boundaries between concepts.

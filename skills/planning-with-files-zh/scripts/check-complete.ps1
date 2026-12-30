@@ -184,12 +184,12 @@ function Complete-Phase {
 foreach ($line in (($content -creplace '^\uFEFF', '') -split '\r?\n')) {
     if (Test-HiddenPlanLine $line $scan) { continue }
     $line = $scan.Visible
-    if ($line -cmatch '^ {0,3}### (?:Phase|\u9636\u6bb5)(?:[0-9:]|-[0-9])') {
+    if ($line -cmatch '^ {0,3}###[ 	]+(?:Phase|\u9636\u6bb5)(?:[0-9:]|-[0-9])') {
         Complete-Phase
         $malformedHeading = $true
         continue
     }
-    if ($line -cmatch '^ {0,3}### (?:Phase|\u9636\u6bb5)(?:[ \t]|$)') {
+    if ($line -cmatch '^ {0,3}###[ 	]+(?:Phase|\u9636\u6bb5)(?:[ \t]|$)') {
         Complete-Phase
         $counts.total++
         $phase = @{ Heading = $line; Statuses = @(); HasOpenTask = $false }
@@ -338,7 +338,7 @@ if ($blocks -gt 0 -and $ledgerNow -eq $ledgerPrev) {
 
 # All guards passed: block the stop.
 # Use the same parsed phase that supplied the active status.
-$phaseName = $activeHeading -replace '^ *### ', ''
+$phaseName = $activeHeading -replace '^ *###[ 	]+', ''
 if ($phaseName -eq "") { $phaseName = "unknown phase" }
 
 # JSON-escape: backslash and double-quote, plus every bare control character

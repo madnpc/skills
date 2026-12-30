@@ -201,11 +201,11 @@ PLAN_COUNTS=$(LC_ALL=C awk '
         { sub(/\r$/, "") }
         scan_plan_line($0) { next }
         { $0 = visible_line }
-        /^ ? ? ?### (Phase|阶段)([0-9:]|-[0-9])/ { finish_phase(); malformed_heading = 1; next }
-        /^ ? ? ?### (Phase|阶段)([ \t]|$)/ {
+        /^ ? ? ?###[ 	]+(Phase|阶段)([0-9:]|-[0-9])/ { finish_phase(); malformed_heading = 1; next }
+        /^ ? ? ?###[ 	]+(Phase|阶段)([ \t]|$)/ {
             finish_phase(); total++; in_phase = 1; heading = $0
         }
-        !/^ ? ? ?### (Phase|阶段)([ \t]|$)/ && /^ ? ? ?(###|##|#)([ \t]|$)/ { finish_phase() }
+        !/^ ? ? ?###[ 	]+(Phase|阶段)([ \t]|$)/ && /^ ? ? ?(###|##|#)([ \t]|$)/ { finish_phase() }
         in_phase {
             if (open_task) has_open_task = 1
             read_status($0)
@@ -356,7 +356,7 @@ json_escape() {
 }
 
 # Use the same parsed phase that supplied the active status.
-PHASE_NAME="$(printf '%s\n' "$PLAN_COUNTS" | sed -n '2s/^ *### //p')"
+PHASE_NAME="$(printf '%s\n' "$PLAN_COUNTS" | sed -n '2s/^ *###[[:blank:]][[:blank:]]*//p')"
 if [ -z "${PHASE_NAME}" ]; then
     PHASE_NAME="unknown phase"
 fi

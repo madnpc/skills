@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, symlinkSync, rmSync } from 'node:fs';
+import { existsSync, linkSync, mkdtempSync, mkdirSync, writeFileSync, readFileSync, symlinkSync, rmSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -18,13 +18,13 @@ function fixture(t, content = '# 认证回归计划\n') {
   return { root, plan };
 }
 
-function cli(root, name, args = []) {
+function cli(root, name, args = [], planId = 'regression') {
   const powershell = name.endsWith('.ps1');
   return spawnSync(powershell ? 'pwsh' : 'sh', [
     ...(powershell ? ['-NoProfile', '-NonInteractive', '-File'] : []), join(scripts, name), ...args,
   ], {
     cwd: root, encoding: 'utf8', timeout: 10000,
-    env: { ...process.env, PLAN_ID: 'regression', PLANNING_DISABLED: '' },
+    env: { ...process.env, PLAN_ID: planId, PLANNING_DISABLED: '' },
   });
 }
 
@@ -47,6 +47,7 @@ test('认证命令拒绝符号链接目标，且不改动链接指向的文件',
 
 const hasPowerShell = spawnSync('pwsh', ['-NoProfile', '-NonInteractive', '-Command', 'exit 0'], { timeout: 10000 }).error?.code !== 'ENOENT';
 const cases = [
+  ['标题分隔符', '###\t 阶段 1：测试\n**状态：** complete\n', true],
   ['中文清单未勾选', '### 阶段 1：实现\n- [ ] 未验证\n**状态：** complete\n', false],
   ['英文标题与 CRLF/BOM', '\uFEFF### Phase 1: Verify\r\n- [ ] unverified\r\n**Status:** complete\r\n', false],
   ['真实嵌套待办', '### 阶段 1：验证\n- 验证事项\n  - [ ] 未完成\n**状态：** complete\n', false],
@@ -110,3 +111,55 @@ for (const ext of ['sh', 'ps1']) {
     assert.doesNotMatch(result.stdout, /linked-plan/);
   });
 }
+
+test('清除认证拒绝共享硬链接', (t) => {
+  const { root, plan } = fixture(t);
+  const file = join(plan, '.attestation');
+  linkSync(join(plan, 'task_plan.md'), file);
+  assert.equal(cli(root, 'attest-plan.sh', ['--clear']).status, 1);
+  assert.ok(existsSync(file));
+});
+
+test('指针锁被占用时不覆盖其他选择或删除锁', (t) => {
+  const { root, plan } = fixture(t);
+  const pointer = join(dirname(plan), '.active_plan');
+  writeFileSync(pointer, 'previous');
+  writeFileSync(pointer + '.lock', 'another writer');
+  const result = cli(root, 'set-active-plan.sh', ['regression']);
+  assert.equal(result.status, 1, result.stderr);
+  assert.match(result.stderr, /active_plan.lock/);
+  assert.equal(readFileSync(pointer, 'utf8'), 'previous');
+  assert.equal(readFileSync(pointer + '.lock', 'utf8'), 'another writer');
+});
+
+test('切换、归档、恢复正确清理锁和旧指针', (t) => {
+  const { root, plan } = fixture(t);
+  const pointer = join(dirname(plan), '.active_plan');
+  for (const args of [['regression'], ['--archive', 'regression', '--yes'], ['--restore', 'regression', '--yes']]) {
+    const r = cli(root, 'set-active-plan.sh', args, '');
+    assert.equal(r.status, 0, r.stderr);
+    assert.equal(existsSync(pointer + '.lock'), false);
+    assert.equal(existsSync(pointer), args.length === 1);
+    assert.equal(existsSync(plan), args[0] !== '--archive');
+  }
+});
+
+test('初始化通过选择器写入指针并释放锁', (t) => {
+  const { root, plan } = fixture(t);
+  const result = cli(root, 'init-session.sh', ['sample'], '');
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  const pointer = join(dirname(plan), '.active_plan');
+  assert.equal(existsSync(pointer + '.lock'), false);
+  const id = readFileSync(pointer, 'utf8').trim();
+  assert.match(id, /sample/);
+  assert.ok(existsSync(join(dirname(plan), id, 'task_plan.md')));
+});
+
+test('PowerShell 解析器拒绝链接计划目录', { skip: !hasPowerShell }, (t) => {
+  const { root, plan } = fixture(t);
+  symlinkSync(plan, join(dirname(plan), 'alias'), 'dir');
+  const result = cli(root, 'resolve-plan-dir.ps1', ['-PlanRoot', 'docs/.planning'], 'alias');
+  assert.equal(result.status, 0, result.stderr);
+  assert.doesNotMatch(result.stdout, /alias/);
+  assert.match(result.stdout, /regression/);
+});

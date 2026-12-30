@@ -43,8 +43,8 @@
   },
   "planning-with-files-zh": {
     "repo": "othmanadi/planning-with-files",
-    "lastCommit": "ce9b2b39185e95147b0b519439d0b537f6709ce1",
-    "lastSyncedAt": "2026-12-19T10:50:20Z",
+    "lastCommit": "4d40c1f8614bc1aeedcdbfe6517a9099ca2ae76c",
+    "lastSyncedAt": "2026-12-27T21:01:37Z",
     "pendingCommit": null,
     "pendingDate": null
   },
@@ -57,15 +57,15 @@
   },
   "grilling": {
     "repo": "mattpocock/skills",
-    "lastCommit": "1fffdf0c54d934d4cde43044cdf7477ec5284dfd",
-    "lastSyncedAt": "2026-12-09T09:28:51Z",
+    "lastCommit": "5f1b898d6bba14deb58e3055ae5333753333b245",
+    "lastSyncedAt": "2026-12-27T21:23:52Z",
     "pendingCommit": null,
     "pendingDate": null
   },
   "domain-modeling": {
     "repo": "mattpocock/skills",
-    "lastCommit": "de544d8daf3a6da0c6e55fee8b0c136bef0b1b8e",
-    "lastSyncedAt": "2026-12-10T09:15:58Z",
+    "lastCommit": "9ea1c1c10c8cb59cb34d2f9f3c9f20199c144280",
+    "lastSyncedAt": "2026-12-23T12:04:23Z",
     "pendingCommit": null,
     "pendingDate": null
   },
